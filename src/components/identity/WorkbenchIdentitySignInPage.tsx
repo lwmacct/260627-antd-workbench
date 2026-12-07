@@ -88,7 +88,7 @@ export function WorkbenchIdentitySignInPage({
           </Typography.Text>
         </Space>
         {challengeError ? (
-          <Alert className="wb-security__alert" message={challengeError} showIcon type="error" />
+          <Alert className="wb-security__alert" title={challengeError} showIcon type="error" />
         ) : null}
         <Form<SignInFormValues>
           clearOnDestroy
@@ -99,14 +99,26 @@ export function WorkbenchIdentitySignInPage({
           <Form.Item
             label={messages.identity.signIn.identifier}
             name="identifier"
-            rules={[{ required: true, message: messages.identity.signIn.identifierRequired }]}
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: messages.identity.signIn.identifierRequired,
+              },
+            ]}
           >
             <Input autoComplete="username" disabled={loading} prefix={<UserOutlined />} size="large" />
           </Form.Item>
           <Form.Item
             label={messages.password.password}
             name="password"
-            rules={[{ required: true, message: messages.password.passwordRequired }]}
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: messages.password.passwordRequired,
+              },
+            ]}
           >
             <Input.Password
               autoComplete="current-password"

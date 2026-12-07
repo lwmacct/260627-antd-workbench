@@ -41,9 +41,9 @@ export function WorkbenchCodeVerificationForm({ className, description, error, i
       <Typography.Text type="secondary">{description ?? messages.codeVerification.description}</Typography.Text>
       {subject ? <Typography.Text>{subject}</Typography.Text> : null}
     </Space>
-    {error ? <Alert className="wb-security__alert" message={error} showIcon type="error" /> : null}
+    {error ? <Alert className="wb-security__alert" title={error} showIcon type="error" /> : null}
     <Form<CodeFormValues> clearOnDestroy form={form} initialValues={{ remember: defaultRemember }} layout="vertical" requiredMark={false} onFinish={(values: CodeFormValues) => void submit(values)}>
-      <Form.Item label={messages.codeVerification.code} name="code" rules={[{ required: true, message: messages.codeVerification.codeRequired }]}>
+      <Form.Item label={messages.codeVerification.code} name="code" rules={[{ required: true, whitespace: true, message: messages.codeVerification.codeRequired }]}>
         <Input autoComplete="one-time-code" disabled={loading} inputMode={inputMode} prefix={<LockOutlined />} size="large" />
       </Form.Item>
       {rememberEnabled ? <Form.Item name="remember" valuePropName="checked"><Checkbox disabled={loading}>{messages.codeVerification.remember(rememberMinutes)}</Checkbox></Form.Item> : null}

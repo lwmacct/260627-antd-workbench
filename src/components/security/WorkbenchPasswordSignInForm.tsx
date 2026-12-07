@@ -72,7 +72,7 @@ export function WorkbenchPasswordSignInForm({
         </Typography.Text>
       </Space>
       {challengeError || error ? (
-        <Alert className="wb-security__alert" message={challengeError || error} showIcon type="error" />
+        <Alert className="wb-security__alert" title={challengeError || error} showIcon type="error" />
       ) : null}
       <Form<SignInFormValues>
         clearOnDestroy
@@ -80,10 +80,10 @@ export function WorkbenchPasswordSignInForm({
         requiredMark={false}
         onFinish={(values: SignInFormValues) => void submit(values)}
       >
-        <Form.Item label={messages.password.username} name="username" rules={[{ required: true, message: messages.password.usernameRequired }]}>
+        <Form.Item label={messages.password.username} name="username" rules={[{ required: true, whitespace: true, message: messages.password.usernameRequired }]}>
           <Input autoComplete="username" disabled={loading} prefix={<UserOutlined />} size="large" />
         </Form.Item>
-        <Form.Item label={messages.password.password} name="password" rules={[{ required: true, message: messages.password.passwordRequired }]}>
+        <Form.Item label={messages.password.password} name="password" rules={[{ required: true, whitespace: true, message: messages.password.passwordRequired }]}>
           <Input.Password autoComplete="current-password" disabled={loading} prefix={<LockOutlined />} size="large" />
         </Form.Item>
         {challengeConfig ? (

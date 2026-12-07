@@ -35,7 +35,7 @@ export function VerificationModalRoute() {
           >
             {text.components.openVerificationModal}
           </Button>
-          {status ? <Alert message={status} showIcon type="success" /> : null}
+          {status ? <Alert title={status} showIcon type="success" /> : null}
         </Space>
       </WorkbenchPanel>
       <WorkbenchCodeVerificationModal

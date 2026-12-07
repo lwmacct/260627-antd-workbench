@@ -34,7 +34,7 @@ export function ChallengeFieldRoute() {
                   {text.components.challengeReady}
                 </Typography.Text>
               ) : null}
-              {challengeError ? <Alert message={challengeError} showIcon type="error" /> : null}
+              {challengeError ? <Alert title={challengeError} showIcon type="error" /> : null}
             </Space>
           </WorkbenchPanel>
         </Col>

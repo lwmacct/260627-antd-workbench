@@ -140,9 +140,9 @@ function SensitiveActionCard() {
 
   const alert =
     status === "verified" ? (
-      <Alert message={text.security.sensitiveActionVerified} showIcon type="success" />
+      <Alert title={text.security.sensitiveActionVerified} showIcon type="success" />
     ) : status === "cancelled" ? (
-      <Alert message={text.security.sensitiveActionCancelled} showIcon type="info" />
+      <Alert title={text.security.sensitiveActionCancelled} showIcon type="info" />
     ) : null;
 
   return (

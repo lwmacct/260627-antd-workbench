@@ -24,7 +24,7 @@ export function WorkbenchPasskeyVerificationAction({ className, description, err
       <Typography.Text type="secondary">{description ?? messages.passkeyVerification.description}</Typography.Text>
       {subject ? <Typography.Text>{subject}</Typography.Text> : null}
     </Space>
-    {error ? <Alert className="wb-security__alert" message={error} showIcon type="error" /> : null}
+    {error ? <Alert className="wb-security__alert" title={error} showIcon type="error" /> : null}
     <Button block icon={<KeyOutlined />} loading={loading} size="large" type="primary" onClick={() => void onSubmit({ kind: "passkey", purpose })}>{messages.passkeyVerification.submit}</Button>
   </div>;
 }

@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -77,9 +78,12 @@ export function WorkbenchProvider({
   const storageKey = appearanceOptions?.storageKey ?? "workbench.appearance";
   const rootElement = appearanceOptions?.rootElement;
   const localeControlled = controlledLocale !== undefined;
+  const appearanceChangeRef = useRef(appearanceOptions?.onChange);
+  const localeChangeRef = useRef(onLocaleChange);
+  const defaultAppearanceKey = JSON.stringify(appearanceOptions?.defaultValue ?? {});
   const resolvedDefaultAppearance = useMemo(
     () => normalizeWorkbenchAppearance(appearanceOptions?.defaultValue),
-    [appearanceOptions?.defaultValue],
+    [defaultAppearanceKey],
   );
   const [appearance, setLocalAppearance] = useState<WorkbenchAppearance>(() =>
     resolveInitialAppearance(resolvedDefaultAppearance, storageKey),
@@ -110,13 +114,13 @@ export function WorkbenchProvider({
   const setLocale = useMemo(
     () => (nextLocale: WorkbenchLocale) => {
       if (localeControlled) {
-        onLocaleChange?.(nextLocale);
+        localeChangeRef.current?.(nextLocale);
         return;
       }
 
       setLocalLocale(nextLocale);
     },
-    [localeControlled, onLocaleChange],
+    [localeControlled],
   );
 
   const localeContextValue = useMemo<WorkbenchLocaleContextValue>(
@@ -151,8 +155,13 @@ export function WorkbenchProvider({
         setLocalAppearance((current) => normalizeWorkbenchAppearance({ ...current, mode: themeMode }));
       },
     }),
-    [appearance, palette, resolvedDefaultAppearance, resolvedMode, systemMode],
+    [appearance, palette, resolvedDefaultAppearance, resolvedMode],
   );
+
+  useEffect(() => {
+    appearanceChangeRef.current = appearanceOptions?.onChange;
+    localeChangeRef.current = onLocaleChange;
+  });
 
   useEffect(() => {
     const query = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
@@ -174,15 +183,15 @@ export function WorkbenchProvider({
 
   useEffect(() => {
     writeStoredAppearance(storageKey, appearance);
-    appearanceOptions?.onChange?.(appearance);
-  }, [appearance, appearanceOptions, storageKey]);
+    appearanceChangeRef.current?.(appearance);
+  }, [appearance, storageKey]);
 
   useEffect(() => {
     writeStoredLocale(localeStorageKey, locale);
     if (!localeControlled) {
-      onLocaleChange?.(locale);
+      localeChangeRef.current?.(locale);
     }
-  }, [locale, localeControlled, localeStorageKey, onLocaleChange]);
+  }, [locale, localeControlled, localeStorageKey]);
 
   useEffect(() => {
     const target = rootElement ?? globalThis.document?.documentElement;

@@ -1,8 +1,8 @@
 {
   "name": "@lwmacct/260627-antd-workbench",
-  "version": "0.64.261020",
+  "version": "0.65.261207",
   "private": false,
-  "packageManager": "pnpm@12.14.0",
+  "packageManager": "pnpm@12.26.0",
   "description": "Opinionated React and Ant Design workbench shell, layout, and theme primitives.",
   "scripts": {
     "build": "vite build && tsc -p tsconfig.json --emitDeclarationOnly",
@@ -70,15 +70,15 @@
   },
   "devDependencies": {
     "@ant-design/icons": "^6.3.4",
-    "@types/node": "^26.6.5",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "antd": "^6.6.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "antd": "^6.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.4",
+    "react-router-dom": "^7.18.7",
     "typescript": "^7.0.2",
-    "vite": "^8.3.4"
+    "vite": "^8.4.1"
   }
 }

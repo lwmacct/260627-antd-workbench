@@ -36,7 +36,7 @@ export function VerificationFormRoute() {
           onSubmit={submit}
         />
       </WorkbenchPanel>
-      {status ? <Alert message={status} showIcon type="success" /> : null}
+      {status ? <Alert title={status} showIcon type="success" /> : null}
     </WorkbenchPage>
   );
 }

@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -55,34 +56,37 @@ export function WorkbenchVerificationProvider({
   const [error, setError] = useState<ReactNode>();
   const [loading, setLoading] = useState(false);
   const activeRef = useRef<ActiveVerification | undefined>(undefined);
-  activeRef.current = active;
+
+  const cancelActive = useCallback(() => {
+    activeRef.current?.resolve({ status: "cancelled" });
+    activeRef.current = undefined;
+  }, []);
 
   useEffect(() => {
-    return () => {
-      activeRef.current?.resolve({ status: "cancelled" });
-    };
-  }, []);
+    return () => cancelActive();
+  }, [cancelActive]);
 
   const close = useCallback(() => {
-    setActive((current) => {
-      current?.resolve({ status: "cancelled" });
-      return undefined;
-    });
+    cancelActive();
+    setActive(undefined);
     setError(undefined);
     setLoading(false);
-  }, []);
+  }, [cancelActive]);
 
-  const verify = useCallback((request: WorkbenchVerificationRequest) => {
-    setError(undefined);
-    setLoading(false);
+  const verify = useCallback(
+    (request: WorkbenchVerificationRequest) => {
+      setError(undefined);
+      setLoading(false);
+      cancelActive();
 
-    return new Promise<WorkbenchVerificationResult>((resolve) => {
-      setActive((current) => {
-        current?.resolve({ status: "cancelled" });
-        return { request, resolve };
+      return new Promise<WorkbenchVerificationResult>((resolve) => {
+        const next = { request, resolve };
+        activeRef.current = next;
+        setActive(next);
       });
-    });
-  }, []);
+    },
+    [cancelActive],
+  );
 
   const submit = useCallback(
     async (values: WorkbenchVerificationValues) => {
@@ -95,23 +99,37 @@ export function WorkbenchVerificationProvider({
       setLoading(true);
       try {
         await onVerify(values, current.request);
+        if (activeRef.current !== current) {
+          return;
+        }
+
         current.resolve({ status: "verified", values });
+        activeRef.current = undefined;
         setActive(undefined);
+        setLoading(false);
       } catch (submitError) {
+        if (activeRef.current !== current) {
+          return;
+        }
+
         setError(
           submitError instanceof Error
             ? submitError.message
             : String(submitError || ""),
         );
-      } finally {
         setLoading(false);
       }
     },
     [onVerify],
   );
 
+  const contextValue = useMemo<WorkbenchVerificationContextValue>(
+    () => ({ verify }),
+    [verify],
+  );
+
   return (
-    <WorkbenchVerificationContext.Provider value={{ verify }}>
+    <WorkbenchVerificationContext.Provider value={contextValue}>
       {children}
       {active ? surface === "drawer" ? (
         <Drawer destroyOnHidden open placement="right" size={420} title={null} onClose={close}>

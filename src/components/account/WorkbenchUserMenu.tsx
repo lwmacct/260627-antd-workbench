@@ -60,7 +60,7 @@ export function WorkbenchUserMenu({
   const [open, setOpen] = useState(false);
   const [pendingKey, setPendingKey] = useState<string>();
   const displayName = user.displayName ?? user.username;
-  const pendingLogout = logoutLoading ?? pendingKey === logoutKey;
+  const pendingLogout = logoutLoading || pendingKey === logoutKey;
   const actionByKey = useMemo(
     () => new Map(
       groups.flatMap((group) => group.items)
@@ -84,6 +84,8 @@ export function WorkbenchUserMenu({
     try {
       await action();
       setOpen(false);
+    } catch {
+      // Keep the menu open; the action owns its error reporting.
     } finally {
       setPendingKey(undefined);
     }

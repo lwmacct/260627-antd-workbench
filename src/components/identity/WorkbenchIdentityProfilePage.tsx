@@ -173,11 +173,20 @@ export function WorkbenchIdentityProfilePage({
           layout="vertical"
           requiredMark={false}
           onFinish={(values: ProfileFormValues) => void submitProfile(values)}
+          onValuesChange={() => {
+            if (profileSaved) setProfileSaved(false);
+          }}
         >
           <Form.Item
             label={messages.identity.profile.displayName}
             name="displayName"
-            rules={[{ required: true, message: messages.identity.profile.displayNameRequired }]}
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: messages.identity.profile.displayNameRequired,
+              },
+            ]}
           >
             <Input disabled={profileSaving || loading} />
           </Form.Item>
@@ -286,7 +295,7 @@ function ContactBinding({
   onStart,
   onUnbind,
 }: ContactBindingProps) {
-  const { messages } = useWorkbenchLocale();
+  const { locale, messages } = useWorkbenchLocale();
   const [form] = Form.useForm<ContactFormValues>();
   const [state, setState] = useState<ContactBindingState>({
     code: "",
@@ -298,19 +307,20 @@ function ContactBinding({
 
   useEffect(() => {
     if (state.retryAfter <= 0) return;
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setState((current) => ({
         ...current,
         retryAfter: Math.max(0, current.retryAfter - 1),
       }));
     }, 1000);
-    return () => window.clearInterval(timer);
+    return () => window.clearTimeout(timer);
   }, [state.retryAfter]);
 
   const contactMessages = messages.identity.contact;
   const contactLabel = label ?? (kind === "phone" ? contactMessages.phone : contactMessages.email);
 
   async function start(values: ContactFormValues) {
+    if (state.starting) return;
     setState((current) => ({ ...current, error: undefined, starting: true }));
     try {
       const result = await onStart({ kind, value: values.value.trim() });
@@ -333,7 +343,7 @@ function ContactBinding({
   }
 
   async function confirm() {
-    if (!state.verificationId || !state.code.trim()) return;
+    if (!state.verificationId || !state.code.trim() || state.confirming) return;
     setState((current) => ({ ...current, error: undefined, confirming: true }));
     try {
       await onConfirm({
@@ -361,10 +371,11 @@ function ContactBinding({
   }
 
   async function unbind() {
-    if (!onUnbind) return;
+    if (!onUnbind || state.unbinding) return;
     setState((current) => ({ ...current, error: undefined, unbinding: true }));
     try {
       await onUnbind(kind);
+      setState((current) => ({ ...current, unbinding: false }));
     } catch (nextError) {
       setState((current) => ({
         ...current,
@@ -410,11 +421,11 @@ function ContactBinding({
       }
     >
       {contact ? (
-        <Space direction="vertical" size="small" style={{ width: "100%" }}>
+        <Space orientation="vertical" size="small" style={{ width: "100%" }}>
           <Typography.Text>{contact.maskedValue}</Typography.Text>
           {contact.verifiedAt ? (
             <Typography.Text type="secondary">
-              {contactMessages.verifiedAt(new Date(contact.verifiedAt).toLocaleString())}
+              {contactMessages.verifiedAt(new Date(contact.verifiedAt).toLocaleString(locale))}
             </Typography.Text>
           ) : null}
           {onUnbind ? (
@@ -502,17 +513,22 @@ function defaultContactValidation(
   if (kind === "phone") {
     return {
       validator(_: unknown, value?: string) {
-        if (!value) return Promise.reject(new Error(messages.phoneRequired));
-        return /^\+[1-9][0-9]{6,14}$/.test(value)
+        const normalized = value?.trim();
+        if (!normalized) return Promise.reject(new Error(messages.phoneRequired));
+        return /^\+[1-9][0-9]{6,14}$/.test(normalized)
           ? Promise.resolve()
           : Promise.reject(new Error(messages.phoneInvalid));
       },
     };
   }
   return {
-    type: "email" as const,
-    required: true,
-    message: messages.emailInvalid,
+    validator(_: unknown, value?: string) {
+      const normalized = value?.trim();
+      if (!normalized) return Promise.reject(new Error(messages.emailRequired));
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)
+        ? Promise.resolve()
+        : Promise.reject(new Error(messages.emailInvalid));
+    },
   };
 }
 

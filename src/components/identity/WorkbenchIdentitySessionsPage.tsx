@@ -2,6 +2,7 @@ import { DeleteOutlined } from "@ant-design/icons";
 import { Alert, Button, Popconfirm, Space, Table, Tag, Typography } from "antd";
 import { useState, type ReactNode } from "react";
 import { useWorkbenchLocale } from "../../locale/context";
+import type { WorkbenchLocale } from "../../locale/model";
 import { WorkbenchPage } from "../layout/WorkbenchPage";
 import { WorkbenchPanel } from "../layout/WorkbenchPanel";
 import type { WorkbenchIdentitySession } from "./model";
@@ -25,7 +26,7 @@ export function WorkbenchIdentitySessionsPage({
   onRevokeAll,
   onRevokeSession,
 }: WorkbenchIdentitySessionsPageProps) {
-  const { messages } = useWorkbenchLocale();
+  const { locale, messages } = useWorkbenchLocale();
   const [actionError, setActionError] = useState<ReactNode>();
   const [revokingId, setRevokingId] = useState<string>();
   const [revokingAll, setRevokingAll] = useState(false);
@@ -115,17 +116,17 @@ export function WorkbenchIdentitySessionsPage({
             {
               title: sessionsMessages.createdAt,
               dataIndex: "createdAt",
-              render: (value: string) => formatDate(value),
+              render: (value: string) => formatDate(value, locale),
             },
             {
               title: sessionsMessages.lastSeenAt,
               dataIndex: "lastSeenAt",
-              render: (value: string | undefined) => formatDate(value),
+              render: (value: string | undefined) => formatDate(value, locale),
             },
             {
               title: sessionsMessages.expiresAt,
               dataIndex: "expiresAt",
-              render: (value: string) => formatDate(value),
+              render: (value: string) => formatDate(value, locale),
             },
             {
               title: sessionsMessages.revoked,
@@ -136,7 +137,7 @@ export function WorkbenchIdentitySessionsPage({
                     <Tag color="default">{sessionsMessages.revoked}</Tag>
                     {session.revokedReason ? (
                       <Typography.Text type="secondary">
-                        {`${String(sessionsMessages.revokedReason)}: ${session.revokedReason}`}
+                        {sessionsMessages.revokedReason}: {session.revokedReason}
                       </Typography.Text>
                     ) : null}
                   </Space>
@@ -172,8 +173,8 @@ export function WorkbenchIdentitySessionsPage({
   );
 }
 
-function formatDate(value?: string) {
-  return value ? new Date(value).toLocaleString() : "-";
+function formatDate(value: string | undefined, locale: WorkbenchLocale) {
+  return value ? new Date(value).toLocaleString(locale) : "-";
 }
 
 function toErrorMessage(error: unknown): ReactNode {

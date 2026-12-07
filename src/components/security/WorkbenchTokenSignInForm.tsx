@@ -47,7 +47,7 @@ export function WorkbenchTokenSignInForm({
           {description ?? messages.tokenSignIn.description}
         </Typography.Text>
       </Space>
-      {error ? <Alert className="wb-security__alert" message={error} showIcon type="error" /> : null}
+      {error ? <Alert className="wb-security__alert" title={error} showIcon type="error" /> : null}
       <Form<WorkbenchTokenSignInValues>
         clearOnDestroy
         layout="vertical"
@@ -57,7 +57,7 @@ export function WorkbenchTokenSignInForm({
         <Form.Item
           label={messages.tokenSignIn.token}
           name="token"
-          rules={[{ required: true, message: messages.tokenSignIn.tokenRequired }]}
+          rules={[{ required: true, whitespace: true, message: messages.tokenSignIn.tokenRequired }]}
         >
           <Input.Password autoComplete="current-password" disabled={loading || oauthPending} prefix={<KeyOutlined />} size="large" />
         </Form.Item>

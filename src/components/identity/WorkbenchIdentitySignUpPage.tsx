@@ -92,7 +92,7 @@ export function WorkbenchIdentitySignUpPage({
           </Typography.Text>
         </Space>
         {challengeError ? (
-          <Alert className="wb-security__alert" message={challengeError} showIcon type="error" />
+          <Alert className="wb-security__alert" title={challengeError} showIcon type="error" />
         ) : null}
         <Form<SignUpFormValues>
           clearOnDestroy
@@ -104,7 +104,13 @@ export function WorkbenchIdentitySignUpPage({
           <Form.Item
             label={messages.password.username}
             name="username"
-            rules={[{ required: true, message: messages.password.usernameRequired }]}
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: messages.password.usernameRequired,
+              },
+            ]}
           >
             <Input autoComplete="username" disabled={loading} prefix={<UserOutlined />} size="large" />
           </Form.Item>
@@ -112,7 +118,11 @@ export function WorkbenchIdentitySignUpPage({
             label={messages.password.password}
             name="password"
             rules={[
-              { required: true, message: messages.password.passwordRequired },
+              {
+                required: true,
+                whitespace: true,
+                message: messages.password.passwordRequired,
+              },
               { min: 8, message: messages.password.passwordMinLength },
             ]}
           >
@@ -128,7 +138,11 @@ export function WorkbenchIdentitySignUpPage({
             label={messages.password.confirmPassword}
             name="confirmPassword"
             rules={[
-              { required: true, message: messages.password.confirmPasswordRequired },
+              {
+                required: true,
+                whitespace: true,
+                message: messages.password.confirmPasswordRequired,
+              },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   return !value || getFieldValue("password") === value

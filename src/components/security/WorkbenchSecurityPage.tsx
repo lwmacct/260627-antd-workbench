@@ -42,7 +42,7 @@ export function WorkbenchSecurityPage({
               {brand.description ? <Typography.Text type="secondary">{brand.description}</Typography.Text> : null}
             </div>
           ) : null}
-          {error ? <Alert className="wb-security__alert" message={error} showIcon type="error" /> : null}
+          {error ? <Alert className="wb-security__alert" title={error} showIcon type="error" /> : null}
           {children}
         </Card>
         {aside ? <aside className="wb-security__aside">{aside}</aside> : null}

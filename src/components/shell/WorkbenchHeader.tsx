@@ -1,6 +1,6 @@
 import { DownOutlined } from "@ant-design/icons";
 import { Button, Dropdown, Menu } from "antd";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { cx } from "../../shared/cx";
 import { getNavItemLabel } from "../../navigation/find";
 import type { WorkbenchNavEntry } from "../../navigation/model";
@@ -42,7 +42,7 @@ export function WorkbenchHeader({
 }: WorkbenchHeaderProps) {
   const selectedKeys = selectedNavKeys ?? (selectedNavKey ? [selectedNavKey] : []);
   const selectedKey = selectedKeys[0] ?? "";
-  const menuItems = toAntdMenuItems(nav);
+  const menuItems = useMemo(() => toAntdMenuItems(nav), [nav]);
   const activeNavLabel = getNavItemLabel(nav, selectedKey, mobileNavFallback);
   const subtitle = brand.subtitle ?? shortenVersion(brand.version);
   const handleMenuClick = ({ key }: { key: string }) => onSelectNav(key);

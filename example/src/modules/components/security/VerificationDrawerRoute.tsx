@@ -35,7 +35,7 @@ export function VerificationDrawerRoute() {
           >
             {text.components.openVerificationDrawer}
           </Button>
-          {status ? <Alert message={status} showIcon type="success" /> : null}
+          {status ? <Alert title={status} showIcon type="success" /> : null}
         </Space>
       </WorkbenchPanel>
       <WorkbenchCodeVerificationDrawer

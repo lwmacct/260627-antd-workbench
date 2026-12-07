@@ -111,11 +111,20 @@ export function WorkbenchIdentityPasswordPage({
           layout="vertical"
           requiredMark={false}
           onFinish={(values: PasswordFormValues) => void submit(values)}
+          onValuesChange={() => {
+            if (success) setSuccess(false);
+          }}
         >
           <Form.Item
             label={messages.identity.password.current}
             name="currentPassword"
-            rules={[{ required: true, message: messages.identity.password.currentRequired }]}
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: messages.identity.password.currentRequired,
+              },
+            ]}
           >
             <Input.Password
               autoComplete="current-password"
@@ -139,7 +148,11 @@ export function WorkbenchIdentityPasswordPage({
             label={messages.identity.password.confirm}
             name="confirmPassword"
             rules={[
-              { required: true, message: messages.identity.password.confirmRequired },
+              {
+                required: true,
+                whitespace: true,
+                message: messages.identity.password.confirmRequired,
+              },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   return !value || getFieldValue("newPassword") === value
